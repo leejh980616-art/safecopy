@@ -327,6 +327,73 @@
     .disclaimer-box{padding:13px 13px}
     .card-head{flex-wrap:wrap}
   }
+
+  /* ================= v2.1: 7일 무료 체험 배지 · 만료 잠금 모달 ================= */
+  .badge-trial{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; letter-spacing:.01em;
+    padding:6px 11px; border-radius:999px; white-space:nowrap;
+    background:rgba(251,191,36,.13); border:1px solid rgba(251,191,36,.36); color:#fde68a;
+  }
+  .badge-trial::before{content:""; width:6px; height:6px; border-radius:50%; background:#fbbf24; box-shadow:0 0 0 3px rgba(251,191,36,.16)}
+  .badge-trial.licensed{background:rgba(5,150,105,.22); border-color:rgba(110,231,183,.4); color:#bbf7d0}
+  .badge-trial.licensed::before{background:#34d399; box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+  .badge-trial.expired{background:rgba(220,38,38,.2); border-color:rgba(252,165,165,.42); color:#fecaca}
+  .badge-trial.expired::before{background:#f87171; box-shadow:0 0 0 3px rgba(248,113,113,.18)}
+  .badge-trial[hidden]{display:none}
+
+  .lock-banner{
+    margin:0 0 16px; padding:12px 16px; border-radius:14px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    background:#fff7f5; border:1px solid #fecaca; box-shadow:0 10px 26px -20px rgba(220,38,38,.5);
+  }
+  .lock-banner[hidden]{display:none}
+  .lock-banner-txt{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .lock-banner-txt b{font-size:13.5px; color:#991b1b}
+  .lock-banner-txt span{font-size:12px; color:#7f1d1d; opacity:.85}
+  .lock-banner .btn{flex:0 0 auto}
+
+  .trial-lock{
+    position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:rgba(10,18,36,.62); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  }
+  .trial-lock[hidden]{display:none}
+  .trial-lock-card{
+    position:relative; width:100%; max-width:470px; max-height:calc(100vh - 32px); overflow:auto;
+    background:#fff; border-radius:20px; padding:30px 28px 24px; text-align:center;
+    box-shadow:0 34px 90px -24px rgba(2,8,23,.7); animation:lockIn .18s ease-out;
+  }
+  @keyframes lockIn{from{opacity:0; transform:translateY(8px) scale(.985)} to{opacity:1; transform:none}}
+  .trial-lock-close{
+    position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; border:0;
+    background:#f1f5f9; color:#475569; font-size:19px; line-height:1; cursor:pointer; display:grid; place-items:center;
+  }
+  .trial-lock-close:hover{background:#e2e8f0; color:#0f172a}
+  .trial-lock-icon{
+    width:54px; height:54px; margin:0 auto 12px; border-radius:16px; display:grid; place-items:center; font-size:26px;
+    background:linear-gradient(145deg,#eef2ff,#fef3c7); border:1px solid #c7d2ff;
+  }
+  .trial-lock-card h2{margin:0; font-size:20px; font-weight:800; letter-spacing:-.02em; color:var(--ink)}
+  .trial-lock-card > p{margin:8px 0 0; font-size:13px; color:var(--ink-2); line-height:1.6}
+  .trial-lock-card > p a{font-weight:700; word-break:break-all}
+  .trial-lock-form{display:flex; flex-direction:column; gap:8px; margin:18px 0 0; text-align:left}
+  .trial-lock-form label{font-size:12px; font-weight:700; color:var(--ink-2)}
+  .trial-lock-form input{
+    width:100%; border:1px solid var(--line); border-radius:11px; padding:11px 13px; font-size:14px; letter-spacing:.04em;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--ink); background:#fbfcff; outline:none; text-transform:uppercase;
+  }
+  .trial-lock-form input:focus{border-color:#8fa3ff; box-shadow:0 0 0 3px rgba(49,87,245,.14); background:#fff}
+  .trial-key-msg{min-height:18px; font-size:12px; font-weight:600; line-height:1.45}
+  .trial-key-msg.err{color:var(--high)}
+  .trial-key-msg.ok{color:var(--safe)}
+  .trial-lock-form .btn-primary{justify-content:center; padding:11px 18px; font-size:14px}
+  .trial-lock-mail{width:100%; justify-content:center; margin-top:10px; text-decoration:none}
+  .trial-lock-foot{margin:14px 0 0; font-size:11px; color:var(--muted); line-height:1.5}
+  @media (max-width:520px){
+    .badge-trial{font-size:10.5px; padding:5px 9px}
+    .trial-lock{padding:12px}
+    .trial-lock-card{padding:24px 18px 18px; border-radius:18px}
+    .trial-lock-card h2{font-size:18px}
+  }
 </style>
 </head>
 <body>
@@ -347,6 +414,7 @@
         </div>
       </div>
       <div class="top-badges">
+        <span class="badge-trial" id="trialBadge" hidden>무료 체험 D-7</span>
         <span class="badge-dark">외부 API <b>0원</b></span>
         <span class="badge-dark">서버 전송 <b>없음</b></span>
         <span class="badge-dark">탑재 규칙 <b id="ruleTotalBadge">119개+</b></span>
@@ -371,6 +439,13 @@
 </header>
 
 <main>
+  <div class="lock-banner" id="trialLockBanner" role="alert" hidden>
+    <div class="lock-banner-txt">
+      <b>1주 무료 체험이 종료되었습니다.</b>
+      <span>계속 이용하시려면 정식 구독 라이선스 키를 입력해 주세요. (요금·도입 문의: leejh980616@gmail.com)</span>
+    </div>
+    <button class="btn btn-primary" id="btnOpenLock" type="button">라이선스 키 입력</button>
+  </div>
   <div class="tabs-wrap">
     <div class="tabs" role="tablist" aria-label="업종 선택" id="tabs"></div>
     <div class="tab-note" id="tabNote"></div>
@@ -425,6 +500,23 @@
     <div class="src-note">세이프카피 SafeCopy v2.0 — 8대 전 업종 · 단일 HTML/CSS/JS · 규칙 119개 + 필수 체크 35개 · 규칙 데이터는 이 파일 안에만 존재하며 외부 전송이 없습니다.</div>
   </div>
 </footer>
+
+<div class="trial-lock" id="trialLock" role="dialog" aria-modal="true" aria-labelledby="trialLockTitle" aria-describedby="trialLockDesc" hidden>
+  <div class="trial-lock-card">
+    <button class="trial-lock-close" id="trialLockClose" type="button" aria-label="닫기">×</button>
+    <div class="trial-lock-icon" aria-hidden="true">🔒</div>
+    <h2 id="trialLockTitle">1주 무료 체험이 종료되었습니다.</h2>
+    <p id="trialLockDesc">계속 이용하시려면 정식 구독 라이선스 키를 입력해 주세요. (요금·도입 문의: <a href="mailto:leejh980616@gmail.com?subject=세이프카피%20정식%20구독%20문의">leejh980616@gmail.com</a>)</p>
+    <form class="trial-lock-form" id="trialLockForm" novalidate>
+      <label for="trialKeyInput">구독 라이선스 키</label>
+      <input id="trialKeyInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SC-PRO-XXXX-XXXX-XXXX" aria-describedby="trialKeyMsg" />
+      <div class="trial-key-msg" id="trialKeyMsg" role="status" aria-live="polite"></div>
+      <button class="btn btn-primary" id="trialKeyApply" type="submit">적용</button>
+    </form>
+    <a class="btn trial-lock-mail" href="mailto:leejh980616@gmail.com?subject=세이프카피%20정식%20구독%20문의">이메일로 도입 문의</a>
+    <p class="trial-lock-foot">※ 라이선스 키는 이 브라우저에만 저장되며 외부로 전송되지 않습니다.</p>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="tooltip" role="tooltip"></div>
@@ -1655,6 +1747,136 @@
   }
 
   /* =========================================================
+     v2.1 — 7일 무료 체험 타이머 · 라이선스 키 잠금 (요금 비공개)
+     - 첫 방문 시각을 localStorage[safecopy_trial_start_v2]에 저장
+     - 7일 이내: 모든 기능 정상 + 상단 배지 "무료 체험 D-N"
+     - 7일 경과 후 유효한 라이선스 키가 없으면 검수·치환 차단 + 잠금 모달
+     - 라이선스 키 형식: SC-(PRO|TEAM)-XXXX-XXXX-XXXX
+       (마지막 4자리 = 앞부분의 일방향 해시 체크섬 · 평문 마스터 키를 코드에 두지 않음)
+  ========================================================= */
+  var TRIAL_KEY = 'safecopy_trial_start_v2';
+  var LICENSE_KEY = 'safecopy_license_v2';
+  var TRIAL_DAYS = 7;
+  var DAY_MS = 24 * 60 * 60 * 1000;
+  var TRIAL_MS = TRIAL_DAYS * DAY_MS;
+  var KEY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var trial = { start:0, licensed:false, license:null, expired:false, daysLeft:TRIAL_DAYS };
+
+  function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ window.localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+
+  /* 체크섬: FNV-1a 32bit → 4글자 (키 발급 형식 검증용 일방향 해시) */
+  function keyCheck4(payload){
+    var h = 0x811c9dc5;
+    for(var i=0;i<payload.length;i++){
+      h = Math.imul(h ^ payload.charCodeAt(i), 0x01000193) >>> 0;
+    }
+    var out = '';
+    for(var j=0;j<4;j++){ out += KEY_ALPHABET.charAt((h >>> (j * 5)) & 31); }
+    return out;
+  }
+
+  function parseLicense(raw){
+    var c = String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var m = /^SC(PRO|TEAM)([A-HJ-NP-Z2-9]{4})([A-HJ-NP-Z2-9]{4})([A-HJ-NP-Z2-9]{4})$/.exec(c);
+    if(!m) return null;
+    var payload = 'SC-' + m[1] + '-' + m[2] + '-' + m[3];
+    if(keyCheck4(payload) !== m[4]) return null;
+    return { tier: m[1], key: payload + '-' + m[4] };
+  }
+
+  function refreshTrial(){
+    var now = Date.now();
+    var start = parseInt(lsGet(TRIAL_KEY), 10);
+    if(!isFinite(start) || start <= 0 || start > now + 60000){ start = now; lsSet(TRIAL_KEY, String(start)); }
+    var lic = parseLicense(lsGet(LICENSE_KEY));
+    trial.start = start;
+    trial.licensed = !!lic;
+    trial.license = lic;
+    var remain = start + TRIAL_MS - now;
+    trial.expired = !trial.licensed && remain <= 0;
+    trial.daysLeft = remain > 0 ? Math.min(TRIAL_DAYS, Math.ceil(remain / DAY_MS)) : 0;
+    return trial;
+  }
+
+  function isLocked(){ return trial.expired && !trial.licensed; }
+
+  function renderTrialBadge(){
+    var b = $('trialBadge'); if(!b) return;
+    b.hidden = false;
+    if(trial.licensed){ b.textContent = '정식 라이선스 ✓'; b.className = 'badge-trial licensed'; }
+    else if(trial.expired){ b.textContent = '무료 체험 종료'; b.className = 'badge-trial expired'; }
+    else { b.textContent = '무료 체험 D-' + trial.daysLeft; b.className = 'badge-trial'; }
+  }
+
+  function openLockModal(){
+    var m = $('trialLock'); if(!m) return;
+    m.hidden = false;
+    var msg = $('trialKeyMsg');
+    if(msg && !msg.classList.contains('ok')){ msg.textContent = ''; msg.className = 'trial-key-msg'; }
+  }
+  function closeLockModal(){
+    var m = $('trialLock'); if(!m) return;
+    m.hidden = true;
+  }
+
+  function renderTrialState(){
+    var locked = isLocked();
+    var banner = $('trialLockBanner');
+    if(banner) banner.hidden = !locked;
+    renderTrialBadge();
+    if(!locked) closeLockModal();
+    document.body.classList.toggle('trial-expired', locked);
+  }
+
+  function applyLicenseKey(){
+    refreshTrial();
+    var input = $('trialKeyInput'), msg = $('trialKeyMsg');
+    if(!input || !msg) return false;
+    var lic = parseLicense(input.value);
+    if(!lic){
+      msg.textContent = '라이선스 키가 올바르지 않습니다. 발급받은 키를 다시 확인해 주세요.';
+      msg.className = 'trial-key-msg err';
+      return false;
+    }
+    lsSet(LICENSE_KEY, lic.key);
+    trial.licensed = true; trial.license = lic; trial.expired = false;
+    msg.textContent = '✓ 라이선스가 적용되었습니다. 모든 기능이 다시 열렸습니다.';
+    msg.className = 'trial-key-msg ok';
+    toast('라이선스 키가 적용되었습니다');
+    renderTrialBadge();
+    var banner = $('trialLockBanner'); if(banner) banner.hidden = true;
+    document.body.classList.remove('trial-expired');
+    setTimeout(function(){ closeLockModal(); }, 700);
+    return true;
+  }
+
+  function initTrial(){
+    refreshTrial();
+    renderTrialState();
+    var form = $('trialLockForm');
+    if(form) form.addEventListener('submit', function(e){ e.preventDefault(); applyLicenseKey(); });
+    var btnOpen = $('btnOpenLock');
+    if(btnOpen) btnOpen.addEventListener('click', function(){ openLockModal(); var i = $('trialKeyInput'); if(i){ try{ i.focus(); }catch(e){} } });
+    var btnClose = $('trialLockClose');
+    if(btnClose) btnClose.addEventListener('click', closeLockModal);
+    var modal = $('trialLock');
+    if(modal) modal.addEventListener('click', function(e){ if(e.target === modal) closeLockModal(); });
+    document.addEventListener('keydown', function(e){
+      var mm = $('trialLock');
+      if(e.key === 'Escape' && mm && !mm.hidden) closeLockModal();
+    });
+    if(isLocked()) openLockModal();
+  }
+
+  /* 체험 만료 시 검수·치환·복사 같은 실행 기능을 차단하고 잠금 모달을 띄운다 */
+  function guardLock(){
+    refreshTrial();
+    if(isLocked()){ renderTrialState(); openLockModal(); return true; }
+    return false;
+  }
+
+  /* =========================================================
      분석 엔진
   ========================================================= */
   function collectMatches(text, rules){
@@ -1874,6 +2096,7 @@
     var btnAll = $('btnReplaceAll');
     if(btnAll){
       btnAll.addEventListener('click', function(){
+        if(guardLock()) return;
         var cur = state.result;
         if(!cur || cur.matches.length === 0) return;
         var revised = applyReplacements(cur.text, cur.matches);
@@ -1952,6 +2175,7 @@
   }
 
   function runAnalyze(){
+    if(guardLock()) return;
     var text = elInput.value;
     if(!text || !text.trim()){
       elEmptyErr.style.display = 'block';
@@ -2029,6 +2253,7 @@
     // copy alt
     var copyBtn = e.target.closest('[data-copy-alt]');
     if(copyBtn){
+      if(guardLock()) return;
       var idx = Number(copyBtn.getAttribute('data-copy-alt'));
       var m = state.result && state.result.matches[idx];
       if(m) copyText(m.rule.alt, '안전 대체 카피');
@@ -2037,6 +2262,7 @@
     // apply one rule
     var applyBtn = e.target.closest('[data-apply-one]');
     if(applyBtn){
+      if(guardLock()) return;
       var idx2 = Number(applyBtn.getAttribute('data-apply-one'));
       var cur = state.result;
       if(!cur) return;
@@ -2137,6 +2363,7 @@
   }
 
   function init(){
+    initTrial();
     var total = ALL_RULES.length, totalDuties = ALL_DUTIES.length;
     $('ruleTotalBadge').textContent = total + '개';
     $('statRuleCount').textContent = total + '개';
@@ -2161,6 +2388,9 @@
     allSet: ALL_SET,
     order: INDUSTRY_ORDER,
     samplesFor: samplesFor,
+    trial: trial,
+    parseLicense: parseLicense,
+    refreshTrial: refreshTrial,
     state: state
   };
 })();
